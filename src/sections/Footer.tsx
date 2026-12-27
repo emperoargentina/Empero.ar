@@ -139,9 +139,9 @@ export function Footer({ onCategorySelect }: FooterProps) {
             © {new Date().getFullYear()} {companyConfig.name} Argentina. Todos los derechos reservados.
           </p>
           <a
-            href="https://www.arcynox.com.ar/?utm_source=empero.ar&utm_medium=referral&utm_campaign=footer_credit"
+            href="https://www.arcynox.com.ar/?utm_source=empero.com.ar&utm_medium=referral&utm_campaign=footer_credit"
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             className="inline-flex items-center gap-1 hover:text-white transition-colors duration-200"
           >
             <span>Desarrollado por</span>
