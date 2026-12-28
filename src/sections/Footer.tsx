@@ -4,6 +4,7 @@ import { companyConfig } from '@/data/company';
 import { getWhatsAppURL } from '@/lib/whatsapp';
 import { handleAnchorClick } from '@/lib/scroll';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
+import { ArcynoxCredit } from '@/components/ArcynoxCredit';
 
 interface FooterProps {
   onCategorySelect?: (categoryId: string) => void;
@@ -41,7 +42,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[37.5rem] max-w-full h-[12.5rem] bg-brand/[0.03] blur-[80px] pointer-events-none" />
       </div>
 
-      <div className="container-custom pt-16 pb-24 sm:pb-16 lg:py-20 relative">
+      <div className="container-custom pt-16 pb-24 sm:pb-20 lg:py-20 relative">
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-8 lg:gap-6 mb-8">
 
           {/* Brand */}
@@ -138,16 +139,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
           <p>
             © {new Date().getFullYear()} {companyConfig.name} Argentina. Todos los derechos reservados.
           </p>
-          <a
-            href="https://www.arcynox.com.ar/?utm_source=empero.com.ar&utm_medium=referral&utm_campaign=footer_credit"
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-1 hover:text-white transition-colors duration-200"
-          >
-            <span>Desarrollado por</span>
-            <img src="/images/arcynox.webp" alt="" width={16} height={16} loading="lazy" className="h-4 w-4 object-contain" />
-            <span className="font-semibold italic">Arcynox</span>
-          </a>
+          <ArcynoxCredit site="empero.com.ar" />
         </div>
       </div>
     </footer>

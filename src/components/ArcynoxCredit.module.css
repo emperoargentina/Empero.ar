@@ -1,0 +1,92 @@
+/* Pensado para fondos oscuros */
+.credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.logo {
+  position: relative;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+
+.logo img {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  transition: transform 0.5s ease-out;
+}
+
+/* Luz violeta detrás del logo */
+.logo::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: rgb(142 81 255 / 0.7);
+  filter: blur(12px);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+
+/* El degradé del logo barre el nombre de izquierda a derecha */
+.name {
+  font-weight: 700;
+  color: transparent;
+  background: linear-gradient(90deg, #a684ff 0%, #00bcff 48%, #fff 50%) 100% 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: background-position 0.5s ease-out;
+}
+
+.credit:hover,
+.credit:focus-visible {
+  color: rgb(255 255 255 / 0.9);
+}
+
+.credit:hover .logo::before,
+.credit:focus-visible .logo::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.credit:hover .logo img,
+.credit:focus-visible .logo img {
+  transform: scale(1.1);
+}
+
+.credit:hover .name,
+.credit:focus-visible .name {
+  background-position: 0 0;
+}
+
+.credit:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.6);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit,
+  .credit *,
+  .logo::before {
+    transition-duration: 0.01ms;
+  }
+}
