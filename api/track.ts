@@ -3,7 +3,7 @@
 // Solo acepta valores de listas cerradas. La IP y el navegador se miran para
 // frenar abusos y saber el tipo de aparato, pero no se guardan ni se registran.
 // Runtime Node.js, firma Web.
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import {
   EVENTS, PLACE_LABELS, SECTION_LABELS, SOURCE_EVENTS, SOURCE_LABELS, isKeyOf, type AnalyticsEvent, type DeviceKey,
 } from '../src/lib/analytics/events.js'
@@ -31,6 +31,30 @@ function isRateLimited(ip: string): boolean {
   }
   entry.count++
   return entry.count > MAX_PER_WINDOW
+}
+
+const DAY_MS = 24 * 60 * 60_000
+const MAX_PER_DAY = 20_000
+const COUNT_EVERY_MS = 60_000
+let dayCount = { at: 0, full: false }
+
+/**
+ * Tope de filas por día entre todos los visitantes. La ruta es pública y el Origin
+ * se puede falsificar fuera del navegador: sin esto, alguien con muchas IP podría
+ * llenar la base. Cada instancia cuenta como mucho una vez por minuto.
+ */
+async function isDayFull(supabase: SupabaseClient): Promise<boolean> {
+  const now = Date.now()
+  if (now - dayCount.at < COUNT_EVERY_MS) return dayCount.full
+  const { count, error } = await supabase
+    .from('analytics_events')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', new Date(now - DAY_MS).toISOString())
+  // Si no se puede contar, no se guarda.
+  const full = error !== null || count === null || count >= MAX_PER_DAY
+  if (full) console.error('track: no se guardan eventos', error ? 'no se pudo contar' : 'tope diario alcanzado')
+  dayCount = { at: now, full }
+  return full
 }
 
 function deviceOf(userAgent: string): DeviceKey {
@@ -99,6 +123,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!supabaseUrl || !supabaseKey) return json({ error: 'Server misconfigured' }, 500)
 
   const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } })
+  if (await isDayFull(supabase)) return json({ error: 'Medición en pausa' }, 503)
   const { error } = await supabase.from('analytics_events').insert({ ...row, device: deviceOf(userAgent) })
   if (error) {
     console.error('track: Supabase no guardó el evento', error.code)
