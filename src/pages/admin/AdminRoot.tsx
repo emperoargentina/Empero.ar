@@ -10,6 +10,7 @@ import { ProductForm } from './views/ProductForm'
 import { FamilyForm } from './views/FamilyForm'
 import { Destacados } from './views/Destacados'
 import { Consultas } from './views/Consultas'
+import { Metricas } from './views/Metricas'
 
 export function AdminRoot() {
   const [session, setSession] = useState<Session | null>(null)
@@ -47,6 +48,7 @@ export function AdminRoot() {
         <Route path="familias/:id" element={<FamilyForm />} />
         <Route path="destacados" element={<Destacados />} />
         <Route path="consultas" element={<Consultas />} />
+        <Route path="metricas" element={<Metricas />} />
       </Route>
     </Routes>
   )

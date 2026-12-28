@@ -6,7 +6,7 @@ import { invalidateProductosCache } from '@/lib/productosCache'
 import { Toaster, toast } from 'sonner'
 import {
   Package, LogOut, RefreshCw,
-  ChevronLeft, LayoutDashboard, Star, Inbox,
+  ChevronLeft, LayoutDashboard, Star, Inbox, ChartColumn,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +24,7 @@ const NAV = [
   { path: '/admin/productos', label: 'Productos', icon: Package },
   { path: '/admin/destacados', label: 'Destacados', icon: Star },
   { path: '/admin/consultas', label: 'Consultas', icon: Inbox },
+  { path: '/admin/metricas', label: 'Métricas', icon: ChartColumn },
 ]
 
 function SidebarCollapseButton() {

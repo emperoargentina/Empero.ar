@@ -160,7 +160,7 @@ const sidebarSteps: TourStepDef[] = [
     selectors: ['[data-tour="tour-nav"]'],
     popover: {
       title: 'Tu menú principal',
-      description: 'Tres secciones, nada más: Dashboard (el resumen de todo), Productos (donde cargás y editás) y Destacados (lo que se luce primero en el inicio).',
+      description: 'Dashboard (el resumen de todo), Productos (donde cargás y editás), Destacados (lo que se luce primero en el inicio), Consultas (los mensajes del formulario) y Métricas (las visitas del sitio).',
       side: 'right',
       align: 'start',
     },
