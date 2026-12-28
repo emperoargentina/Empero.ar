@@ -279,6 +279,7 @@ export function QuoteListPanel({
                   <footer className="quote-panel__footer">
                     <a
                       href={whatsappHref}
+                      data-track="lista"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={close}

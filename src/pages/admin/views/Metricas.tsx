@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import {
-  AlertTriangle, Bot, CalendarDays, ChartColumn, CircleHelp, Eye, Files, Laptop, Link2, Loader2, Mail,
-  Megaphone, MonitorSmartphone, MousePointer2, MousePointerClick, RefreshCw, Route, Search, Share2,
-  Smartphone, Tablet, Timer, Users, type LucideIcon,
+  AlertTriangle, Bot, CalendarDays, ChartColumn, CircleHelp, Clock, Eye, Footprints, Laptop, LayoutList, Link2,
+  Loader2, Mail, Megaphone, MessageCircle, MonitorSmartphone, MousePointer2, MousePointerClick, Package, Phone,
+  RefreshCw, Route, Search, Share2, Smartphone, Tablet, Timer, Users, type LucideIcon,
 } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { HoursChart } from '@/components/admin/metricas/HoursChart'
 import { BarList, Card, Delta, Stat } from '@/components/admin/metricas/parts'
 import { TrafficChart, WeekdayChart, type TrafficKey } from '@/components/admin/metricas/TrafficChart'
 import { PERIODOS, fetchMetricas, fmtInt, type Periodo } from '@/lib/metricas'
-import type { SiteMetrics } from '@/types/metricas'
+import type { AdminMetrics } from '@/types/metricas'
 
 interface Pedido {
   days: Periodo
@@ -16,7 +17,7 @@ interface Pedido {
 
 interface Resultado {
   pedido: Pedido
-  data?: SiteMetrics
+  data?: AdminMetrics
   error?: string
 }
 
@@ -26,15 +27,15 @@ const TRAFFIC_TABS: { key: TrafficKey; label: string }[] = [
 ]
 
 const SOURCE_ICONS: Record<string, LucideIcon> = {
-  'Directo': MousePointerClick,
-  'Búsqueda orgánica': Search,
-  'Anuncios de búsqueda': Megaphone,
-  'Redes sociales': Share2,
-  'Anuncios en redes sociales': Megaphone,
-  'Otros sitios': Link2,
-  'Email': Mail,
+  'Google Ads': Megaphone,
+  'Google (búsqueda)': Search,
+  'Facebook e Instagram': Share2,
+  'Otras redes sociales': Share2,
+  'Otros buscadores': Search,
   'Asistentes de IA': Bot,
-  'Otros': CircleHelp,
+  'Otras campañas': Megaphone,
+  'Otros sitios': Link2,
+  'Directo o sin datos': MousePointerClick,
 }
 
 const DEVICE_ICONS: Record<string, LucideIcon> = {
@@ -43,6 +44,8 @@ const DEVICE_ICONS: Record<string, LucideIcon> = {
   'Tablet': Tablet,
   'Sin identificar': CircleHelp,
 }
+
+const contactNote = (n: number): string | undefined => (n > 0 ? `${fmtInt(n)} ${n === 1 ? 'contacto' : 'contactos'}` : undefined)
 
 function duration(seconds: number): string {
   return seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`
@@ -77,7 +80,7 @@ export function Metricas() {
             <ChartColumn className="w-6 h-6 text-brand-600" aria-hidden="true" />
             Métricas
           </h1>
-          <p className="text-sm text-ink-500 mt-1">Visitas del sitio, según Google Analytics.</p>
+          <p className="text-sm text-ink-500 mt-1">Visitas y contactos del sitio. Se actualiza cada 5 minutos.</p>
         </div>
         <div className="flex items-center gap-2">
           <Select value={String(pedido.days)} onValueChange={v => setPedido({ days: Number(v) as Periodo })}>
@@ -123,6 +126,10 @@ export function Metricas() {
             <Stat icon={Eye} label="Visitas de página" value={fmtInt(data.views.current)} detail="Veces que se abrió una página" period={data.views} />
             <Stat icon={MousePointer2} label="Sesiones" value={fmtInt(data.sessions.current)} detail="Veces que alguien usó el sitio" period={data.sessions} />
             <Stat icon={Timer} label="Tiempo en el sitio" value={duration(data.seconds.current)} detail="Promedio por sesión" period={data.seconds} />
+            <Stat icon={MessageCircle} label="Clics a WhatsApp" value={fmtInt(data.whatsapp.current)} detail="En cualquier botón del sitio" period={data.whatsapp} />
+            <Stat icon={Phone} label="Clics al teléfono" value={fmtInt(data.phone.current)} detail="Tocaron el número para llamar" period={data.phone} />
+            <Stat icon={Mail} label="Formularios enviados" value={fmtInt(data.leads.current)} detail="Consultas desde Contacto" period={data.leads} />
+            <Stat icon={Package} label="Productos abiertos" value={fmtInt(data.productViews.current)} detail="Veces que abrieron una ficha" period={data.productViews} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
@@ -159,15 +166,37 @@ export function Metricas() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            <Card icon={Route} title="De dónde vienen" hint="Sesiones según cómo llegaron al sitio.">
-              <BarList items={data.sources} icons={SOURCE_ICONS} />
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
+            <Card icon={Clock} title="A qué hora entran" hint="Visitas de página por día y hora de Argentina.">
+              <HoursChart hours={data.hours} />
             </Card>
-            <Card icon={MonitorSmartphone} title="Desde qué aparato entran" hint="Visitantes por tipo de dispositivo.">
+            <Card icon={Footprints} title="Qué hicieron los visitantes" hint="Personas distintas, sobre el total que entró.">
+              <BarList
+                total={data.did.visitors}
+                items={data.did.visitors === 0 ? [] : [
+                  { label: 'Abrieron un producto', count: data.did.product },
+                  { label: 'Empezaron el formulario', count: data.did.form },
+                  { label: 'Hicieron contacto', count: data.did.contact, note: 'WhatsApp, teléfono o formulario enviado' },
+                ]}
+              />
+            </Card>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-6">
+            <Card icon={Route} title="De dónde vienen" className="xl:col-span-2" hint="Visitas según cómo llegaron, y los contactos que dejó cada fuente.">
+              <BarList items={data.sources.map(({ contacts, ...source }) => ({ ...source, note: contactNote(contacts) }))} icons={SOURCE_ICONS} />
+            </Card>
+            <Card icon={Package} title="Productos más vistos" className="xl:col-span-2" hint="Fichas que más se abrieron.">
+              <BarList items={data.products} total={data.productViews.current} empty="Todavía no abrieron ningún producto en este período." />
+            </Card>
+            <Card icon={MessageCircle} title="Desde dónde escriben por WhatsApp" className="xl:col-span-2" hint="Qué botón tocaron.">
+              <BarList items={data.places} empty="Todavía no hay clics a WhatsApp en este período." />
+            </Card>
+            <Card icon={LayoutList} title="Secciones más vistas" className="xl:col-span-3" hint="Visitantes que se detuvieron en cada parte de la página.">
+              <BarList items={data.sections} total={data.did.visitors} />
+            </Card>
+            <Card icon={MonitorSmartphone} title="Desde qué aparato entran" className="lg:col-span-2 xl:col-span-3" hint="Visitantes por tipo de dispositivo.">
               <BarList items={data.devices} icons={DEVICE_ICONS} />
-            </Card>
-            <Card icon={Files} title="Páginas más visitadas" hint="El sitio es de una sola página: casi todo es Inicio." className="lg:col-span-2 xl:col-span-1">
-              <BarList items={data.pages} />
             </Card>
           </div>
         </div>

@@ -509,6 +509,7 @@ export function Navigation({
           <motion.div variants={mobileMenuItem} custom={NAV_LINKS.length + 1} className="mt-auto border-t border-ink-200 pt-3">
             <a
               href={getWhatsAppURL()}
+              data-track="menu"
               target="_blank"
               rel="noopener noreferrer"
               onClick={closeMobile}

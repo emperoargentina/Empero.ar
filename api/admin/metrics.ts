@@ -1,5 +1,5 @@
 // api/admin/metrics.ts
-// Los mismos totales que /api/arcynox/metrics, para la vista Métricas del panel.
+// Totales de visitas y contactos para la vista Métricas del panel.
 // Se autentica con la sesión de Supabase del admin (igual que /api/upload): la
 // clave de Arcynox nunca llega al navegador. Runtime Node.js, firma Web.
 import { createClient } from '@supabase/supabase-js'
@@ -17,5 +17,5 @@ export async function GET(req: Request): Promise<Response> {
   const { data, error } = await supabase.auth.getUser(token)
   if (error || !data.user) return privateJson({ error: 'Sesión inválida' }, 401)
 
-  return metricsResponse(req, 'admin/metrics')
+  return metricsResponse(req, 'admin/metrics', metrics => metrics)
 }

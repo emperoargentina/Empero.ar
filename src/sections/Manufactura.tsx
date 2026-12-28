@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { companyConfig } from '@/data/company';
+import { useSectionView } from '@/hooks/useSectionView';
 import { AnimatedSection } from '@/components/animations/AnimatedSection';
 import { SectionHeader } from '@/components/SectionHeader';
 
@@ -34,6 +35,7 @@ const stats = [
 ];
 
 export function Nosotros() {
+  useSectionView('nosotros');
   return (
     <section id="nosotros" aria-labelledby="nosotros-title" className="py-16 lg:py-24 bg-white relative">
       <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px divider-gradient" />

@@ -5,6 +5,8 @@ import { companyConfig } from '@/data/company';
 import { AnimatedSection } from '@/components/animations/AnimatedSection';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { getWhatsAppURL } from '@/lib/whatsapp';
+import { track } from '@/lib/analytics/track';
+import { useSectionView } from '@/hooks/useSectionView';
 import type { ConsultaInput } from '@/types/consulta';
 
 // ── Field ────────────────────────────────────────────────────────────────────
@@ -110,6 +112,8 @@ function whatsappFallbackMessage(c: ConsultaInput): string {
 }
 
 export function ContactForm() {
+  useSectionView('contacto');
+  const formStarted = useRef(false);
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<Status>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -143,6 +147,7 @@ export function ContactForm() {
       if (!res.ok || body?.ok !== true) {
         throw new Error(body?.error || 'No pudimos enviar tu consulta.');
       }
+      track('generate_lead');
       form.reset();
       setStatus('sent');
     } catch (err) {
@@ -172,7 +177,7 @@ export function ContactForm() {
   ];
 
   return (
-    <section id="contacto" aria-labelledby="contacto-title" className="relative overflow-hidden bg-ink-100">
+    <section id="contacto" data-track="contacto" aria-labelledby="contacto-title" className="relative overflow-hidden bg-ink-100">
       <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px bg-ink-900/[0.08]" />
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none opacity-[0.035] bg-grain" />
       <div aria-hidden="true" className="absolute -top-40 right-[-10%] w-[40rem] h-[40rem] rounded-full bg-brand/[0.05] blur-[120px] pointer-events-none" />
@@ -308,6 +313,11 @@ export function ContactForm() {
                     <motion.form
                       key="form"
                       onSubmit={handleSubmit}
+                      onInput={() => {
+                        if (formStarted.current) return;
+                        formStarted.current = true;
+                        track('form_start');
+                      }}
                       aria-labelledby="consulta-form-title"
                       aria-busy={status === 'sending'}
                       className="flex flex-col gap-6"

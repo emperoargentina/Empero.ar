@@ -7,6 +7,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ComponentType } from 'react';
 import { useProducts } from '@/hooks/useProducts';
+import { useSectionView } from '@/hooks/useSectionView';
 import type { AvailabilityFilter } from '@/hooks/useProducts';
 import { scrollToElement } from '@/lib/scroll';
 import { type Product, categories } from '@/data/products';
@@ -144,6 +145,7 @@ export function ProductCatalog({
   const [localSearch, setLocalSearch] = useState(() => readUrlFilters().q);
   const [itemsPerPage, setItemsPerPage] = useState(getItemsPerPage);
   const catalogRef = useRef<HTMLElement>(null);
+  useSectionView('catalogo');
   const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

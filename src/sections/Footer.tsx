@@ -34,7 +34,7 @@ export function Footer({ onCategorySelect }: FooterProps) {
   ];
 
   return (
-    <footer className="bg-ink-950 text-white relative overflow-hidden">
+    <footer data-track="footer" className="bg-ink-950 text-white relative overflow-hidden">
       <div aria-hidden="true">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand/80 to-transparent" />
         <div className="absolute top-0 left-0 right-0 h-[0.1875rem] bg-gradient-to-r from-transparent via-brand/25 to-transparent translate-y-px" />

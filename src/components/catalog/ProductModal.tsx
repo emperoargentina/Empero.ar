@@ -13,6 +13,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { disponibilidadDeStock } from '@/lib/availability';
 import { getProductWhatsAppURL } from '@/lib/whatsapp';
+import { track } from '@/lib/analytics/track';
 import type { QuoteQuantities } from '@/hooks/useQuoteList';
 import { ListedTag } from './ListedTag';
 
@@ -98,6 +99,11 @@ export function ProductModal({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialProduct?.id, hasVariants]);
+
+  const familyId = familyRef?.familia_id;
+  useEffect(() => {
+    if (isOpen && familyId) track('product_view', familyId);
+  }, [isOpen, familyId]);
 
   const product = allVariants.find(v => v.id === selectedId) ?? null;
   const needsSelection = hasVariants && !product;
@@ -545,6 +551,7 @@ export function ProductModal({
                           {product ? (
                             <a
                               href={getProductWhatsAppURL(product.nombre, product.codigo)}
+                              data-track="producto"
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Consultar ${product.nombre} por WhatsApp`}

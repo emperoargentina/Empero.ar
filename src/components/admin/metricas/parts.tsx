@@ -72,18 +72,24 @@ export function Card({ icon: Icon, title, hint, action, className = '', children
   )
 }
 
-function EmptyText() {
-  return <p className="py-8 text-center text-[13px] text-ink-500">Todavía no hay visitas en este período.</p>
+interface BarItem extends MetricCount {
+  /** Aclaración debajo de la barra. */
+  note?: string
 }
 
-/** Lista con barra: nombre, cantidad y qué parte del total es. */
-export function BarList({ items, icons }: { items: MetricCount[]; icons?: Record<string, LucideIcon> }) {
-  if (items.length === 0) return <EmptyText />
-  const total = items.reduce((n, item) => n + item.count, 0)
-  const max = items[0].count
+/** Lista con barra: nombre, cantidad y qué parte es de `total` (por defecto, la suma). */
+export function BarList({ items, icons, total, empty = 'Todavía no hay visitas en este período.' }: {
+  items: BarItem[]
+  icons?: Record<string, LucideIcon>
+  total?: number
+  empty?: string
+}) {
+  if (items.length === 0) return <p className="py-8 text-center text-[13px] text-ink-500">{empty}</p>
+  const whole = total ?? items.reduce((n, item) => n + item.count, 0)
+  const max = Math.max(1, total ?? items[0].count)
   return (
     <ul className="mt-4 flex flex-col gap-4">
-      {items.map(({ label, count }) => {
+      {items.map(({ label, count, note }) => {
         const Icon = icons?.[label]
         return (
           <li key={label} className="flex items-center gap-3">
@@ -93,12 +99,13 @@ export function BarList({ items, icons }: { items: MetricCount[]; icons?: Record
                 <span className="min-w-0 text-ink-900">{label}</span>
                 <span className="flex-shrink-0 tabular-nums">
                   <span className="font-semibold text-ink-900">{fmtInt(count)}</span>
-                  <span className="ml-2 inline-block w-9 text-right text-[13px] text-ink-500">{fmtShare(count, total)}</span>
+                  <span className="ml-2 inline-block w-9 text-right text-[13px] text-ink-500">{fmtShare(count, whole)}</span>
                 </span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100">
-                <div className="h-full rounded-full bg-brand-600" style={{ width: `${Math.max(1, (count / max) * 100)}%` }} />
+                <div className="h-full rounded-full bg-brand-600" style={{ width: `${count > 0 ? Math.max(1, (count / max) * 100) : 0}%` }} />
               </div>
+              {note && <p className="mt-1 text-[12px] text-ink-500">{note}</p>}
             </div>
           </li>
         )

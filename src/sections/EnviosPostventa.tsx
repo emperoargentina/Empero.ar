@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { MapPin } from 'lucide-react';
 import { getWhatsAppURL } from '@/lib/whatsapp';
+import { useSectionView } from '@/hooks/useSectionView';
 import { AnimatedSection } from '@/components/animations/AnimatedSection';
 import { SectionHeader } from '@/components/SectionHeader';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
@@ -54,8 +55,9 @@ const cards: InfoCard[] = [
 ];
 
 export function EnviosPostventa() {
+  useSectionView('envios-postventa');
   return (
-    <section id="envios-postventa" aria-labelledby="envios-title" className="py-16 lg:py-24 bg-[var(--page-bg)] relative">
+    <section id="envios-postventa" data-track="envios" aria-labelledby="envios-title" className="py-16 lg:py-24 bg-[var(--page-bg)] relative">
       <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px divider-gradient" />
 
       <div className="container-custom">

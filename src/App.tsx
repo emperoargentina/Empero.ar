@@ -13,6 +13,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { prefetchProducts, useProducts } from './hooks/useProducts';
 import { groupProducts } from './lib/groupProducts';
 import { scrollToId } from './lib/scroll';
+import { startTracking } from './lib/analytics/track';
 import { type Product } from './data/products';
 
 const Nosotros = lazy(() => import('./sections/Manufactura').then(m => ({ default: m.Nosotros })));
@@ -29,6 +30,7 @@ function App() {
     html.classList.add('site-scale');
     return () => html.classList.remove('site-scale');
   }, []);
+  useEffect(() => startTracking(), []);
   const [isLoading, setIsLoading] = useState(true);
   const [isDataReady, setIsDataReady] = useState(false);
   // Objeto nuevo en cada click: elegir dos veces la misma categoría desde el

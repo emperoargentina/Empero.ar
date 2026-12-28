@@ -43,6 +43,7 @@ export function WhatsAppFloat({ productName }: WhatsAppFloatProps = {}) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Cotizar por WhatsApp"
+      data-track="flotante"
       className="fixed z-50 flex items-center h-12 px-3 text-white rounded-full overflow-hidden select-none bg-whatsapp hover:bg-whatsapp-700 transition-colors shadow-[0_8px_24px_-6px_rgba(21,128,61,0.55),0_1px_3px_rgba(0,0,0,0.15)] right-[max(1.5rem,env(safe-area-inset-right))] bottom-[max(1.5rem,env(safe-area-inset-bottom))]"
       initial={{ opacity: 0, scale: 0.8, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
